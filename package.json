@@ -8,6 +8,11 @@
     "start": "yarn workspace web start",
     "typecheck": "yarn workspace web typecheck"
   },
+  "dependencies": {
+    "next": "^16.2.6",
+    "react": "^19.0.4",
+    "react-dom": "^19.0.4"
+  },
   "devDependencies": {
     "eslint": "^9.27.0",
     "oxfmt": "^0.35.0",
