@@ -4,6 +4,6 @@
   "buildCommand": "yarn workspace web build",
   "outputDirectory": "apps/web/.next",
   "framework": "nextjs",
-  "rootDirectory": "apps/web"
+
 
 }
