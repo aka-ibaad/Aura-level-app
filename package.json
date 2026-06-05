@@ -1,8 +1,6 @@
 {
   "private": true,
-  "workspaces": [
-    "apps/*"
-  ],
+  "workspaces": ["apps/web"],
 
   "scripts": {
     "dev": "yarn workspace web dev",
