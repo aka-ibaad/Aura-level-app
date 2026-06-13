@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, SafeAreaView, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { RankingListItem } from '../../components/leaderboard/RankingListItem';
 import { TopThreePodium } from '../../components/leaderboard/TopThreePodium';
 import { UserRankCard } from '../../components/leaderboard/UserRankCard';
@@ -79,7 +80,7 @@ export const LeaderboardScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-aura-dark relative">
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark relative">
       {/* Header Tabs */}
       <View className="flex-row px-4 mt-2 mb-4 border-b border-aura-border">
         {renderTab('GLOBAL', 'Global')}

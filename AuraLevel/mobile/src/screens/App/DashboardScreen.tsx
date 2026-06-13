@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, RefreshControl, SafeAreaView, ActivityIndicator } from 'react-native';
-import { useAuthStore } from '../../../store/authStore';
-import { UserHeader } from '../../../components/dashboard/UserHeader';
-import { AuraProgressCard } from '../../../components/dashboard/AuraProgressCard';
-import { LevelProgressBar } from '../../../components/dashboard/LevelProgressBar';
-import { StreakCard } from '../../../components/dashboard/StreakCard';
-import { RankCard } from '../../../components/dashboard/RankCard';
-import { DailyMissionPreview } from '../../../components/dashboard/DailyMissionPreview';
-// import { api } from '../../../services/api'; // Commented out until backend is fully hooked up
+import { View, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuthStore } from '../../store/authStore';
+import { UserHeader } from '../../components/dashboard/UserHeader';
+import { AuraProgressCard } from '../../components/dashboard/AuraProgressCard';
+import { LevelProgressBar } from '../../components/dashboard/LevelProgressBar';
+import { StreakCard } from '../../components/dashboard/StreakCard';
+import { RankCard } from '../../components/dashboard/RankCard';
+import { DailyMissionPreview } from '../../components/dashboard/DailyMissionPreview';
+// import { api } from '../../services/api'; // Commented out until backend is fully hooked up
 
 export const DashboardScreen = () => {
   const { user } = useAuthStore();
@@ -62,14 +63,14 @@ export const DashboardScreen = () => {
 
   if (dashboardData.isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-aura-dark justify-center items-center">
+      <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark justify-center items-center">
         <ActivityIndicator size="large" color="#8b5cf6" />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-aura-dark">
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark">
       <ScrollView 
         className="flex-1 px-4"
         showsVerticalScrollIndicator={false}

@@ -1,9 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuraPointsService } from '../aura-points/aura-points.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class LevelService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auraPointsService: AuraPointsService,
+    private readonly eventEmitter: EventEmitter2,
+  ) {}
 
   async getMyLevel(userId: string) {
     let level = await this.prisma.level.findUnique({ where: { userId } });
@@ -49,6 +55,8 @@ export class LevelService {
     let nextLevelXp = this.calculateNextLevelRequirement(currentLevel);
 
     let leveledUp = false;
+    let levelsGained = 0;
+    const oldLevel = currentLevel;
 
     // Check for level ups
     while (newXp >= nextLevelXp) {
@@ -56,6 +64,7 @@ export class LevelService {
       currentLevel++;
       nextLevelXp = this.calculateNextLevelRequirement(currentLevel);
       leveledUp = true;
+      levelsGained++;
     }
 
     const updatedLevel = await this.prisma.level.update({
@@ -67,7 +76,21 @@ export class LevelService {
       },
     });
 
+    if (leveledUp) {
+      const newLevel = currentLevel;
+      const levelDiff = levelsGained;
+
+      await this.auraPointsService.addPoints(
+        userId,
+        1000 * levelDiff, // 1000 points per level up
+        'BONUS',
+        `Level Up Bonus (Level ${newLevel})`,
+      );
+
+      // Fire event
+      this.eventEmitter.emit('level.up', { userId, newLevel });
+    }
+
     return { updatedLevel, leveledUp };
   }
 }
-

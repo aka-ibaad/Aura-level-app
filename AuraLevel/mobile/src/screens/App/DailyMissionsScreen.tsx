@@ -4,14 +4,14 @@ import {
   Text,
   ScrollView,
   RefreshControl,
-  SafeAreaView,
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { MissionCard } from '../../../components/missions/MissionCard';
-import { MissionCompletionModal } from '../../../components/missions/MissionCompletionModal';
-import { DailyMission } from '../../../types/mission.types';
+import { MissionCard } from '../../components/missions/MissionCard';
+import { MissionCompletionModal } from '../../components/missions/MissionCompletionModal';
+import { DailyMission } from '../../types/mission.types';
 
 // ─── Mock data (replace with API call when backend is ready) ─────────────────
 const MOCK_MISSIONS: DailyMission[] = [
@@ -97,14 +97,14 @@ export const DailyMissionsScreen = () => {
 
   if (loading) {
     return (
-      <SafeAreaView className="flex-1 bg-aura-dark items-center justify-center">
+      <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark items-center justify-center">
         <ActivityIndicator size="large" color="#8b5cf6" />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-aura-dark">
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark">
       <ScrollView
         className="flex-1 px-4"
         showsVerticalScrollIndicator={false}

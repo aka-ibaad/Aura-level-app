@@ -3,16 +3,16 @@ import {
   View,
   Text,
   ScrollView,
-  SafeAreaView,
   TouchableOpacity,
   Animated,
   Easing,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MissionRewardBadge } from '../../../components/missions/MissionRewardBadge';
-import { MissionCompletionModal } from '../../../components/missions/MissionCompletionModal';
-import { DailyMission } from '../../../types/mission.types';
+import { MissionRewardBadge } from '../../components/missions/MissionRewardBadge';
+import { MissionCompletionModal } from '../../components/missions/MissionCompletionModal';
+import { DailyMission } from '../../types/mission.types';
 
 const CATEGORY_ICONS: Record<string, string> = {
   STEPS: '👟',
@@ -73,7 +73,7 @@ export const MissionDetailScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-aura-dark">
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark">
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Hero Banner */}
         <LinearGradient

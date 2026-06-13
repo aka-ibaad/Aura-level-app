@@ -8,6 +8,7 @@ import { AuraPointsService } from '../aura-points/aura-points.service';
 import { LevelService } from '../level/level.service';
 import { StreakService } from '../streak/streak.service';
 import { MissionStatus, TransactionType } from '@prisma/client';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class MissionProgressService {
@@ -16,6 +17,7 @@ export class MissionProgressService {
     private readonly auraPointsService: AuraPointsService,
     private readonly levelService: LevelService,
     private readonly streakService: StreakService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /** POST /missions/:id/progress – log incremental progress */
@@ -60,6 +62,7 @@ export class MissionProgressService {
 
     if (isCompleted) {
       await this.awardRewards(userId, updated.mission);
+      this.eventEmitter.emit('mission.completed', { userId, missionId });
     }
 
     return updated;
@@ -93,6 +96,7 @@ export class MissionProgressService {
     });
 
     await this.awardRewards(userId, updated.mission);
+    this.eventEmitter.emit('mission.completed', { userId, missionId });
 
     return updated;
   }

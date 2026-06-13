@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
+
 
 // ─────────────────────────────────────────────
 // ENUMS
@@ -188,7 +190,7 @@ model User {
   auraPoints         AuraPoints?
   level              Level?
   streak             Streak?
-  achievements       Achievement[]
+  userAchievements UserAchievement[]
   badges             UserBadge[]
   leaderboardEntries LeaderboardEntry[]
   challengerBattles  Battle[]           @relation("Challenger")
@@ -451,7 +453,24 @@ model Streak {
 // ACHIEVEMENTS & BADGES
 // ─────────────────────────────────────────────
 
-model Achievement {
+model AchievementTemplate {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  code        String   @unique // e.g. 'FIRST_MISSION', 'STREAK_7'
+  name        String
+  description String?
+  iconUrl     String?
+  isSecret    Boolean  @default(false)
+  points      Int      @default(0)
+
+  userAchievements UserAchievement[]
+
+  @@map("achievement_templates")
+}
+
+model UserAchievement {
   id        String    @id @default(uuid())
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -459,19 +478,17 @@ model Achievement {
   createdBy String?
   updatedBy String?
 
-  userId      String
-  name        String
-  description String?
-  iconUrl     String?
-  unlockedAt  DateTime?
-  isSecret    Boolean   @default(false)
-  points      Int       @default(0)
+  userId                String
+  achievementTemplateId String
+  unlockedAt            DateTime?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementTemplate AchievementTemplate @relation(fields: [achievementTemplateId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, achievementTemplateId])
   @@index([userId])
   @@index([unlockedAt])
-  @@map("achievements")
+  @@map("user_achievements")
 }
 
 model BadgeTemplate {
@@ -598,8 +615,9 @@ model Post {
 
   authorId   String
   content    String
-  mediaUrls  String[]
+  mediaUrls  Json
   visibility PostVisibility @default(PUBLIC)
+
   isPinned   Boolean        @default(false)
 
   author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -685,7 +703,7 @@ model Notification {
   type        NotificationType
   title       String
   body        String
-  payload     Json             @default("{}")
+  payload     Json
   isRead      Boolean          @default(false)
   readAt      DateTime?
   sentViaPush Boolean          @default(false)
@@ -752,7 +770,7 @@ model Payment {
   userId                String
   stripeChargeId        String        @unique
   stripePaymentIntentId String?
-  amount                Decimal       @db.Decimal(10, 2)
+  amount                Float
   currency              String        @default("usd")
   status                PaymentStatus
   description           String?
@@ -801,8 +819,8 @@ model AiCoachSession {
   updatedAt DateTime @updatedAt
 
   userId      String
-  messages    Json   @default("[]") // array of {role, content, timestamp}
-  context     Json   @default("{}") // fitness goal, level, mission data
+  messages    Json // array of {role, content, timestamp}
+  context     Json // fitness goal, level, mission data
   sessionType String @default("general") // general | mission_gen | progress | motivation
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

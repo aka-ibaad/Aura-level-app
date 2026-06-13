@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, SafeAreaView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../navigation/AuthStack';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,7 +10,7 @@ const { width } = Dimensions.get('window');
 
 export const WelcomeScreen = ({ navigation }: Props) => {
   return (
-    <SafeAreaView className="flex-1 bg-aura-dark">
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark">
       {/* Decorative Neon Blurs */}
       <View className="absolute top-0 -left-20 w-64 h-64 bg-aura-primary rounded-full opacity-20 blur-3xl" />
       <View className="absolute bottom-0 -right-20 w-64 h-64 bg-aura-secondary rounded-full opacity-20 blur-3xl" />

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Platform, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../navigation/AuthStack';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -35,7 +36,7 @@ export const RegistrationScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-aura-dark">
+    <SafeAreaView style={{ flex: 1 }} className="flex-1 bg-aura-dark">
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
