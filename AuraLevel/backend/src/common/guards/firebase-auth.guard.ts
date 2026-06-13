@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { Request } from 'express';
+import type { Request } from 'express';
 
 @Injectable()
 export class FirebaseAuthGuard implements CanActivate {
