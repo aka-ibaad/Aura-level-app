@@ -1,0 +1,771 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum FitnessGoal {
+  WEIGHT_LOSS
+  MUSCLE_GAIN
+  GENERAL_FITNESS
+  RUNNING
+  STRENGTH_TRAINING
+  FLEXIBILITY
+  ENDURANCE
+}
+
+enum MissionDifficulty {
+  EASY
+  MEDIUM
+  HARD
+  EXTREME
+}
+
+enum MissionType {
+  DAILY
+  WEEKLY
+  ONE_TIME
+  CHALLENGE
+}
+
+enum MissionStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+enum BattleStatus {
+  PENDING
+  ACCEPTED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum BattleResult {
+  WIN
+  LOSS
+  DRAW
+}
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  ELITE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  UNPAID
+  TRIALING
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  PENDING
+  FAILED
+  REFUNDED
+}
+
+enum NotificationType {
+  MISSION_ASSIGNED
+  MISSION_COMPLETED
+  LEVEL_UP
+  ACHIEVEMENT_UNLOCKED
+  BADGE_EARNED
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  BATTLE_INVITE
+  BATTLE_RESULT
+  STREAK_REMINDER
+  STREAK_LOST
+  LEADERBOARD_CHANGE
+  AI_COACH_MESSAGE
+  SUBSCRIPTION_RENEWED
+  SUBSCRIPTION_EXPIRED
+  SYSTEM
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+  WEB
+}
+
+enum LeaderboardType {
+  GLOBAL
+  COUNTRY
+  CITY
+  FRIENDS
+}
+
+enum SocialPlatform {
+  INSTAGRAM
+  TWITTER
+  FACEBOOK
+  TIKTOK
+  YOUTUBE
+  STRAVA
+  OTHER
+}
+
+enum PostVisibility {
+  PUBLIC
+  FRIENDS
+  PRIVATE
+}
+
+// ─────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────
+
+model User {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  email       String    @unique
+  username    String    @unique
+  firebaseUid String    @unique
+  role        UserRole  @default(USER)
+  isVerified  Boolean   @default(false)
+  isBanned    Boolean   @default(false)
+  lastSeenAt  DateTime?
+
+  // Relations
+  profile       Profile?
+  socialLinks   SocialLink[]
+  missionProgress MissionProgress[]
+  auraPoints    AuraPoints?
+  level         Level?
+  streak        Streak?
+  achievements  Achievement[]
+  badges        UserBadge[]
+  leaderboardEntries LeaderboardEntry[]
+  challengerBattles  Battle[]  @relation("Challenger")
+  opponentBattles    Battle[]  @relation("Opponent")
+  posts         Post[]
+  comments      Comment[]
+  likes         Like[]
+  followers     Follow[]  @relation("FollowedUser")
+  following     Follow[]  @relation("FollowerUser")
+  notifications Notification[]
+  subscription  Subscription?
+  payments      Payment[]
+  deviceTokens  DeviceToken[]
+  settings      Settings?
+  aiCoachSessions AiCoachSession[]
+
+  @@index([email])
+  @@index([username])
+  @@index([firebaseUid])
+  @@index([deletedAt])
+  @@index([role])
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// PROFILE
+// ─────────────────────────────────────────────
+
+model Profile {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  userId      String    @unique
+  displayName String?
+  avatarUrl   String?
+  coverUrl    String?
+  bio         String?
+  dateOfBirth DateTime?
+  gender      Gender?
+  country     String?
+  city        String?
+  timezone    String?
+  fitnessGoal FitnessGoal?
+  fitnessLevel Int?      @default(1) // 1-10 scale
+  weightKg    Float?
+  heightCm    Float?
+  totalWorkouts Int?     @default(0)
+  totalMinutes  Int?     @default(0)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([country])
+  @@index([city])
+  @@index([fitnessGoal])
+  @@map("profiles")
+}
+
+// ─────────────────────────────────────────────
+// SOCIAL LINKS
+// ─────────────────────────────────────────────
+
+model SocialLink {
+  id        String    @id @default(uuid())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  createdBy String?
+  updatedBy String?
+
+  userId    String
+  platform  SocialPlatform
+  url       String
+  handle    String?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+  @@index([userId])
+  @@map("social_links")
+}
+
+// ─────────────────────────────────────────────
+// MISSIONS
+// ─────────────────────────────────────────────
+
+model Mission {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  title       String
+  description String
+  instructions String?
+  difficulty  MissionDifficulty
+  type        MissionType
+  auraPointsReward Int     @default(100)
+  experienceReward Int      @default(50)
+  targetValue  Int?
+  unit         String?      // steps, minutes, kg, reps, etc.
+  isActive     Boolean      @default(true)
+  isAiGenerated Boolean     @default(false)
+  fitnessGoal FitnessGoal?
+  iconUrl     String?
+  expiresAt   DateTime?
+
+  progress    MissionProgress[]
+
+  @@index([type])
+  @@index([difficulty])
+  @@index([isActive])
+  @@index([fitnessGoal])
+  @@map("missions")
+}
+
+model MissionProgress {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  userId      String
+  missionId   String
+  status      MissionStatus @default(PENDING)
+  currentValue Int          @default(0)
+  completedAt DateTime?
+  dueDate     DateTime?
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mission     Mission   @relation(fields: [missionId], references: [id])
+
+  @@unique([userId, missionId])
+  @@index([userId])
+  @@index([missionId])
+  @@index([status])
+  @@index([userId, status])
+  @@map("mission_progress")
+}
+
+// ─────────────────────────────────────────────
+// AURA POINTS
+// ─────────────────────────────────────────────
+
+model AuraPoints {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  userId      String    @unique
+  totalPoints  Int       @default(0)
+  weeklyPoints Int       @default(0)
+  monthlyPoints Int      @default(0)
+  allTimePoints Int      @default(0)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  history     AuraPointHistory[]
+
+  @@index([totalPoints])
+  @@index([weeklyPoints])
+  @@map("aura_points")
+}
+
+model AuraPointHistory {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+
+  auraPointsId String
+  delta        Int       // can be negative (penalty)
+  reason       String
+  referenceId  String?  // missionId, battleId, etc.
+
+  auraPoints  AuraPoints @relation(fields: [auraPointsId], references: [id], onDelete: Cascade)
+
+  @@index([auraPointsId])
+  @@index([createdAt])
+  @@map("aura_point_history")
+}
+
+// ─────────────────────────────────────────────
+// LEVEL
+// ─────────────────────────────────────────────
+
+model Level {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  userId      String    @unique
+  levelNumber Int       @default(1)
+  experience  Int       @default(0)
+  nextLevelXp Int       @default(1000)
+  title       String?   // "Novice", "Warrior", "Legend", etc.
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([levelNumber])
+  @@index([experience])
+  @@map("levels")
+}
+
+// ─────────────────────────────────────────────
+// STREAK
+// ─────────────────────────────────────────────
+
+model Streak {
+  id            String    @id @default(uuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  createdBy     String?
+  updatedBy     String?
+
+  userId        String    @unique
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  lastCheckIn   DateTime?
+  streakFreezes Int       @default(0) // number of streak shields
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([currentStreak])
+  @@map("streaks")
+}
+
+// ─────────────────────────────────────────────
+// ACHIEVEMENTS & BADGES
+// ─────────────────────────────────────────────
+
+model Achievement {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  userId      String
+  name        String
+  description String?
+  iconUrl     String?
+  unlockedAt  DateTime?
+  isSecret    Boolean   @default(false)
+  points      Int       @default(0)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([unlockedAt])
+  @@map("achievements")
+}
+
+model BadgeTemplate {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  name        String    @unique
+  description String
+  iconUrl     String
+  tier        Int       @default(1) // 1-5 tiers
+  pointsRequired Int    @default(0)
+
+  userBadges  UserBadge[]
+
+  @@map("badge_templates")
+}
+
+model UserBadge {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+
+  userId      String
+  badgeId     String
+  awardedAt   DateTime  @default(now())
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge       BadgeTemplate @relation(fields: [badgeId], references: [id])
+
+  @@unique([userId, badgeId])
+  @@index([userId])
+  @@map("user_badges")
+}
+
+// ─────────────────────────────────────────────
+// LEADERBOARD
+// ─────────────────────────────────────────────
+
+model Leaderboard {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  type        LeaderboardType
+  scopeId     String?   // country code, city name, group id
+  period      String    // "2024-W01", "2024-06", "all-time"
+  isActive    Boolean   @default(true)
+
+  entries     LeaderboardEntry[]
+
+  @@unique([type, scopeId, period])
+  @@index([type])
+  @@index([isActive])
+  @@map("leaderboards")
+}
+
+model LeaderboardEntry {
+  id            String    @id @default(uuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  leaderboardId String
+  userId        String
+  rank          Int
+  points        Int
+  previousRank  Int?
+  country       String?
+  city          String?
+
+  leaderboard   Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([leaderboardId, userId])
+  @@index([leaderboardId, rank])
+  @@index([leaderboardId, points])
+  @@index([country])
+  @@index([city])
+  @@map("leaderboard_entries")
+}
+
+// ─────────────────────────────────────────────
+// BATTLES
+// ─────────────────────────────────────────────
+
+model Battle {
+  id            String    @id @default(uuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  createdBy     String?
+  updatedBy     String?
+
+  challengerId  String
+  opponentId    String
+  status        BattleStatus  @default(PENDING)
+  challengerScore Int         @default(0)
+  opponentScore   Int         @default(0)
+  result          BattleResult?
+  missionId       String?     // battle based on a specific mission
+  startsAt        DateTime?
+  endsAt          DateTime?
+
+  challenger    User  @relation("Challenger", fields: [challengerId], references: [id])
+  opponent      User  @relation("Opponent", fields: [opponentId], references: [id])
+
+  @@index([challengerId])
+  @@index([opponentId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("battles")
+}
+
+// ─────────────────────────────────────────────
+// SOCIAL FEED
+// ─────────────────────────────────────────────
+
+model Post {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  authorId    String
+  content     String
+  mediaUrls   String[]
+  visibility  PostVisibility  @default(PUBLIC)
+  isPinned    Boolean   @default(false)
+
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments    Comment[]
+  likes       Like[]
+
+  @@index([authorId])
+  @@index([createdAt])
+  @@index([visibility])
+  @@map("posts")
+}
+
+model Comment {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?
+  updatedBy   String?
+
+  postId      String
+  authorId    String
+  parentId    String?   // for nested comments
+  content     String
+
+  post        Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent      Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  replies     Comment[] @relation("CommentReplies")
+  likes       Like[]
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([parentId])
+  @@map("comments")
+}
+
+model Like {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+
+  userId      String
+  postId      String?
+  commentId   String?
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post        Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment     Comment?  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@index([postId])
+  @@index([commentId])
+  @@map("likes")
+}
+
+model Follow {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+
+  followerId  String
+  followingId String
+
+  follower    User      @relation("FollowerUser", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User      @relation("FollowedUser", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+// ─────────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────────
+
+model Notification {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId      String
+  type        NotificationType
+  title       String
+  body        String
+  payload     Json      @default("{}")
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  sentViaPush Boolean   @default(false)
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@index([type])
+  @@map("notifications")
+}
+
+model DeviceToken {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId      String
+  token       String    @unique
+  platform    DevicePlatform
+  isActive    Boolean   @default(true)
+  lastUsedAt  DateTime?
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@map("device_tokens")
+}
+
+// ─────────────────────────────────────────────
+// SUBSCRIPTION & PAYMENTS
+// ─────────────────────────────────────────────
+
+model Subscription {
+  id                  String    @id @default(uuid())
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+
+  userId              String    @unique
+  stripeCustomerId    String?
+  stripeSubscriptionId String?
+  tier                SubscriptionTier  @default(FREE)
+  status              SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart  DateTime?
+  currentPeriodEnd    DateTime?
+  cancelAtPeriodEnd   Boolean   @default(false)
+  trialEndsAt         DateTime?
+
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([stripeCustomerId])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id              String    @id @default(uuid())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  userId          String
+  stripeChargeId  String    @unique
+  stripePaymentIntentId String?
+  amount          Decimal   @db.Decimal(10, 2)
+  currency        String    @default("usd")
+  status          PaymentStatus
+  description     String?
+  metadata        Json?
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+// ─────────────────────────────────────────────
+// SETTINGS
+// ─────────────────────────────────────────────
+
+model Settings {
+  id                    String    @id @default(uuid())
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  userId                String    @unique
+  notificationsEnabled  Boolean   @default(true)
+  pushEnabled           Boolean   @default(true)
+  emailEnabled          Boolean   @default(true)
+  theme                 String    @default("dark")
+  language              String    @default("en")
+  privateProfile        Boolean   @default(false)
+  showOnLeaderboard     Boolean   @default(true)
+  allowBattleChallenges Boolean   @default(true)
+  units                 String    @default("metric") // metric | imperial
+
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("settings")
+}
+
+// ─────────────────────────────────────────────
+// AI COACH
+// ─────────────────────────────────────────────
+
+model AiCoachSession {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  userId      String
+  messages    Json      @default("[]") // array of {role, content, timestamp}
+  context     Json      @default("{}") // fitness goal, level, mission data
+  sessionType String    @default("general") // general | mission_gen | progress | motivation
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("ai_coach_sessions")
+}
