@@ -1,18 +1,22 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 export const DailyMissionPreview = () => {
+  const navigation = useNavigation<any>();
+
   return (
     <View className="mt-4">
       <View className="flex-row justify-between items-end mb-3">
         <Text className="text-aura-light text-xl font-bold">Daily Mission</Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('DailyMissions')}>
           <Text className="text-aura-primaryLight text-sm font-medium">View All</Text>
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity 
+      <TouchableOpacity
         activeOpacity={0.8}
+        onPress={() => navigation.navigate('DailyMissions')}
         className="bg-aura-card border border-aura-border rounded-2xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
       >
         <View className="flex-row justify-between items-start mb-3">

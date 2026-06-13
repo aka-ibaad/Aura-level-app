@@ -11,11 +11,13 @@ import { AuraPointsModule } from './aura-points/aura-points.module';
 import { LevelModule } from './level/level.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { StreakModule } from './streak/streak.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
     ConfigModule,
     PrismaModule,
+    ScheduleModule.forRoot(),
     AuthModule,
     UsersModule,
     ProfileModule,

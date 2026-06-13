@@ -18,12 +18,28 @@ export declare class AuraPointsService {
     getHistory(userId: string): Promise<{
         id: string;
         createdAt: Date;
+        userId: string;
         auraPointsId: string;
-        delta: number;
-        reason: string;
+        amount: number;
+        transactionType: import("@prisma/client").$Enums.TransactionType;
+        source: string;
+        description: string | null;
         referenceId: string | null;
     }[]>;
-    addPoints(userId: string, amount: number, source: string): Promise<{
+    addPoints(userId: string, amount: number, source: string, description?: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        createdBy: string | null;
+        updatedBy: string | null;
+        totalPoints: number;
+        weeklyPoints: number;
+        monthlyPoints: number;
+        allTimePoints: number;
+        userId: string;
+    }>;
+    deductPoints(userId: string, amount: number, source: string, description?: string): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;

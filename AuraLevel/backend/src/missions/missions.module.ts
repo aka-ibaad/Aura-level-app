@@ -1,4 +1,3 @@
-import { Module } from '@nestjs/common';
-
-@Module({})
-export class MissionsModule {}
+// This file is the entry point imported by AppModule.
+// It delegates to the full MissionModule.
+export { MissionModule as MissionsModule } from './mission.module';

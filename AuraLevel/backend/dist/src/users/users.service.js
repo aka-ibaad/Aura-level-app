@@ -17,9 +17,9 @@ let UsersService = class UsersService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    async getMe(firebaseUid) {
+    async getMe(userId) {
         const user = await this.prisma.user.findUnique({
-            where: { firebaseUid },
+            where: { id: userId },
             include: {
                 profile: true,
                 auraPoints: true,
@@ -30,9 +30,9 @@ let UsersService = class UsersService {
             throw new common_1.NotFoundException('User not found');
         return user;
     }
-    async updateMe(firebaseUid, data) {
+    async updateMe(userId, data) {
         return this.prisma.user.update({
-            where: { firebaseUid },
+            where: { id: userId },
             data,
         });
     }

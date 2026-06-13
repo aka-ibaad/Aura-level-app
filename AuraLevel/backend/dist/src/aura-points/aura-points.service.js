@@ -31,7 +31,7 @@ let AuraPointsService = class AuraPointsService {
             take: 50,
         });
     }
-    async addPoints(userId, amount, source) {
+    async addPoints(userId, amount, source, description) {
         const points = await this.prisma.auraPoints.update({
             where: { userId },
             data: {
@@ -43,9 +43,31 @@ let AuraPointsService = class AuraPointsService {
         });
         await this.prisma.auraPointHistory.create({
             data: {
+                userId,
                 auraPointsId: points.id,
-                delta: amount,
-                reason: source,
+                amount,
+                transactionType: 'EARN',
+                source,
+                description,
+            },
+        });
+        return points;
+    }
+    async deductPoints(userId, amount, source, description) {
+        const points = await this.prisma.auraPoints.update({
+            where: { userId },
+            data: {
+                totalPoints: { decrement: amount },
+            },
+        });
+        await this.prisma.auraPointHistory.create({
+            data: {
+                userId,
+                auraPointsId: points.id,
+                amount,
+                transactionType: 'DEDUCT',
+                source,
+                description,
             },
         });
         return points;

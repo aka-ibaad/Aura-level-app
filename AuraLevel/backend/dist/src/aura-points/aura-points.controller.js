@@ -15,23 +15,27 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuraPointsController = void 0;
 const common_1 = require("@nestjs/common");
 const aura_points_service_1 = require("./aura-points.service");
-const firebase_auth_guard_1 = require("../common/guards/firebase-auth.guard");
+const jwt_auth_guard_1 = require("../common/guards/jwt-auth.guard");
 let AuraPointsController = class AuraPointsController {
     auraPointsService;
     constructor(auraPointsService) {
         this.auraPointsService = auraPointsService;
     }
     getMyPoints(req) {
-        const userId = req.user.sub;
+        const userId = req.user.userId;
         return this.auraPointsService.getMyPoints(userId);
     }
     getHistory(req) {
-        const userId = req.user.sub;
+        const userId = req.user.userId;
         return this.auraPointsService.getHistory(userId);
     }
     addPoints(req, data) {
-        const userId = req.user.sub;
-        return this.auraPointsService.addPoints(userId, data.amount, data.source);
+        const userId = req.user.userId;
+        return this.auraPointsService.addPoints(userId, data.amount, data.source, data.description);
+    }
+    deductPoints(req, data) {
+        const userId = req.user.userId;
+        return this.auraPointsService.deductPoints(userId, data.amount, data.source, data.description);
     }
 };
 exports.AuraPointsController = AuraPointsController;
@@ -57,9 +61,17 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], AuraPointsController.prototype, "addPoints", null);
+__decorate([
+    (0, common_1.Post)('deduct'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AuraPointsController.prototype, "deductPoints", null);
 exports.AuraPointsController = AuraPointsController = __decorate([
     (0, common_1.Controller)('v1/aura-points'),
-    (0, common_1.UseGuards)(firebase_auth_guard_1.FirebaseAuthGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [aura_points_service_1.AuraPointsService])
 ], AuraPointsController);
 //# sourceMappingURL=aura-points.controller.js.map

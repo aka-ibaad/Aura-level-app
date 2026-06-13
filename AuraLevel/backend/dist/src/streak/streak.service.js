@@ -26,6 +26,48 @@ let StreakService = class StreakService {
         }
         return streak;
     }
+    async recordActivity(userId) {
+        const streak = await this.getMyStreak(userId);
+        const now = new Date();
+        if (!streak.lastCheckIn) {
+            return this.prisma.streak.update({
+                where: { userId },
+                data: {
+                    currentStreak: 1,
+                    longestStreak: 1,
+                    lastCheckIn: now,
+                }
+            });
+        }
+        const lastCheckIn = new Date(streak.lastCheckIn);
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startOfLastCheckIn = new Date(lastCheckIn.getFullYear(), lastCheckIn.getMonth(), lastCheckIn.getDate());
+        const diffTime = Math.abs(startOfToday.getTime() - startOfLastCheckIn.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) {
+            return streak;
+        }
+        else if (diffDays === 1) {
+            const newStreak = streak.currentStreak + 1;
+            return this.prisma.streak.update({
+                where: { userId },
+                data: {
+                    currentStreak: newStreak,
+                    longestStreak: Math.max(newStreak, streak.longestStreak),
+                    lastCheckIn: now,
+                }
+            });
+        }
+        else {
+            return this.prisma.streak.update({
+                where: { userId },
+                data: {
+                    currentStreak: 1,
+                    lastCheckIn: now,
+                }
+            });
+        }
+    }
 };
 exports.StreakService = StreakService;
 exports.StreakService = StreakService = __decorate([

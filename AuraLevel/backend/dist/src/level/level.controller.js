@@ -15,18 +15,18 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.LevelController = void 0;
 const common_1 = require("@nestjs/common");
 const level_service_1 = require("./level.service");
-const firebase_auth_guard_1 = require("../common/guards/firebase-auth.guard");
+const jwt_auth_guard_1 = require("../common/guards/jwt-auth.guard");
 let LevelController = class LevelController {
     levelService;
     constructor(levelService) {
         this.levelService = levelService;
     }
     getMyLevel(req) {
-        const userId = req.user.sub;
+        const userId = req.user.userId;
         return this.levelService.getMyLevel(userId);
     }
     getProgress(req) {
-        const userId = req.user.sub;
+        const userId = req.user.userId;
         return this.levelService.getProgress(userId);
     }
 };
@@ -47,7 +47,7 @@ __decorate([
 ], LevelController.prototype, "getProgress", null);
 exports.LevelController = LevelController = __decorate([
     (0, common_1.Controller)('v1/levels'),
-    (0, common_1.UseGuards)(firebase_auth_guard_1.FirebaseAuthGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [level_service_1.LevelService])
 ], LevelController);
 //# sourceMappingURL=level.controller.js.map

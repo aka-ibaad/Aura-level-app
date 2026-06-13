@@ -10,13 +10,16 @@ exports.AuraPointsModule = void 0;
 const common_1 = require("@nestjs/common");
 const aura_points_controller_1 = require("./aura-points.controller");
 const aura_points_service_1 = require("./aura-points.service");
+const prisma_module_1 = require("../prisma/prisma.module");
 let AuraPointsModule = class AuraPointsModule {
 };
 exports.AuraPointsModule = AuraPointsModule;
 exports.AuraPointsModule = AuraPointsModule = __decorate([
     (0, common_1.Module)({
+        imports: [prisma_module_1.PrismaModule],
         controllers: [aura_points_controller_1.AuraPointsController],
-        providers: [aura_points_service_1.AuraPointsService]
+        providers: [aura_points_service_1.AuraPointsService],
+        exports: [aura_points_service_1.AuraPointsService],
     })
 ], AuraPointsModule);
 //# sourceMappingURL=aura-points.module.js.map

@@ -18,14 +18,17 @@ let LevelService = class LevelService {
         this.prisma = prisma;
     }
     async getMyLevel(userId) {
-        const level = await this.prisma.level.findUnique({ where: { userId } });
-        if (!level)
-            throw new common_1.NotFoundException('Level record not found');
+        let level = await this.prisma.level.findUnique({ where: { userId } });
+        if (!level) {
+            level = await this.prisma.level.create({
+                data: { userId, levelNumber: 1, experience: 0, nextLevelXp: this.calculateNextLevelRequirement(1) }
+            });
+        }
         return level;
     }
     async getProgress(userId) {
         const level = await this.getMyLevel(userId);
-        const xpNeededForNext = level.nextLevelXp;
+        const xpNeededForNext = this.calculateNextLevelRequirement(level.levelNumber);
         const progressPercentage = xpNeededForNext > 0 ? (level.experience / xpNeededForNext) * 100 : 100;
         return {
             currentLevel: level.levelNumber,
@@ -33,6 +36,41 @@ let LevelService = class LevelService {
             xpNeededForNext,
             progressPercentage: Math.min(progressPercentage, 100),
         };
+    }
+    calculateNextLevelRequirement(currentLevel) {
+        if (currentLevel === 1)
+            return 500;
+        if (currentLevel === 2)
+            return 1200;
+        if (currentLevel === 3)
+            return 2000;
+        if (currentLevel === 4)
+            return 3000;
+        const baseRequirement = 3000;
+        const growthFactor = 1.2;
+        return Math.floor(baseRequirement * Math.pow(growthFactor, currentLevel - 4));
+    }
+    async addExperience(userId, xpAmount) {
+        const level = await this.getMyLevel(userId);
+        let newXp = level.experience + xpAmount;
+        let currentLevel = level.levelNumber;
+        let nextLevelXp = this.calculateNextLevelRequirement(currentLevel);
+        let leveledUp = false;
+        while (newXp >= nextLevelXp) {
+            newXp -= nextLevelXp;
+            currentLevel++;
+            nextLevelXp = this.calculateNextLevelRequirement(currentLevel);
+            leveledUp = true;
+        }
+        const updatedLevel = await this.prisma.level.update({
+            where: { userId },
+            data: {
+                experience: newXp,
+                levelNumber: currentLevel,
+                nextLevelXp,
+            },
+        });
+        return { updatedLevel, leveledUp };
     }
 };
 exports.LevelService = LevelService;

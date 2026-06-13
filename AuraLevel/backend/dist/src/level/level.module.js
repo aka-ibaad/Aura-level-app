@@ -10,13 +10,16 @@ exports.LevelModule = void 0;
 const common_1 = require("@nestjs/common");
 const level_controller_1 = require("./level.controller");
 const level_service_1 = require("./level.service");
+const prisma_module_1 = require("../prisma/prisma.module");
 let LevelModule = class LevelModule {
 };
 exports.LevelModule = LevelModule;
 exports.LevelModule = LevelModule = __decorate([
     (0, common_1.Module)({
+        imports: [prisma_module_1.PrismaModule],
         controllers: [level_controller_1.LevelController],
-        providers: [level_service_1.LevelService]
+        providers: [level_service_1.LevelService],
+        exports: [level_service_1.LevelService],
     })
 ], LevelModule);
 //# sourceMappingURL=level.module.js.map

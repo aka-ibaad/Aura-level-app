@@ -1,2 +1,1 @@
-export declare class MissionsModule {
-}
+export { MissionModule as MissionsModule } from './mission.module';

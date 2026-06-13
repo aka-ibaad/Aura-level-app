@@ -38,22 +38,24 @@ enum MissionDifficulty {
   EASY
   MEDIUM
   HARD
-  EXTREME
+  ELITE
 }
 
-enum MissionType {
-  DAILY
-  WEEKLY
-  ONE_TIME
-  CHALLENGE
+enum MissionCategory {
+  STEPS
+  RUNNING
+  WORKOUT
+  WATER
+  SLEEP
+  STRETCHING
+  MEDITATION
 }
 
 enum MissionStatus {
   PENDING
   IN_PROGRESS
   COMPLETED
-  FAILED
-  SKIPPED
+  EXPIRED
 }
 
 enum BattleStatus {
@@ -289,8 +291,8 @@ model Mission {
   description      String
   instructions     String?
   difficulty       MissionDifficulty
-  type             MissionType
-  auraPointsReward Int               @default(100)
+  category         MissionCategory
+  pointsReward     Int               @default(100)
   experienceReward Int               @default(50)
   targetValue      Int?
   unit             String? // steps, minutes, kg, reps, etc.
@@ -302,7 +304,7 @@ model Mission {
 
   progress MissionProgress[]
 
-  @@index([type])
+  @@index([category])
   @@index([difficulty])
   @@index([isActive])
   @@index([fitnessGoal])

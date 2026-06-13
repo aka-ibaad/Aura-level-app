@@ -21,4 +21,21 @@ export declare class LevelService {
         xpNeededForNext: number;
         progressPercentage: number;
     }>;
+    calculateNextLevelRequirement(currentLevel: number): number;
+    addExperience(userId: string, xpAmount: number): Promise<{
+        updatedLevel: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            deletedAt: Date | null;
+            createdBy: string | null;
+            updatedBy: string | null;
+            levelNumber: number;
+            experience: number;
+            nextLevelXp: number;
+            title: string | null;
+            userId: string;
+        };
+        leveledUp: boolean;
+    }>;
 }

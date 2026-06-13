@@ -20,6 +20,7 @@ const aura_points_module_1 = require("./aura-points/aura-points.module");
 const level_module_1 = require("./level/level.module");
 const leaderboard_module_1 = require("./leaderboard/leaderboard.module");
 const streak_module_1 = require("./streak/streak.module");
+const schedule_1 = require("@nestjs/schedule");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -28,6 +29,7 @@ exports.AppModule = AppModule = __decorate([
         imports: [
             config_module_1.ConfigModule,
             prisma_module_1.PrismaModule,
+            schedule_1.ScheduleModule.forRoot(),
             auth_module_1.AuthModule,
             users_module_1.UsersModule,
             profile_module_1.ProfileModule,

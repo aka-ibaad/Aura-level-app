@@ -15,7 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersController = void 0;
 const common_1 = require("@nestjs/common");
 const users_service_1 = require("./users.service");
-const firebase_auth_guard_1 = require("../common/guards/firebase-auth.guard");
+const jwt_auth_guard_1 = require("../common/guards/jwt-auth.guard");
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
@@ -23,11 +23,11 @@ let UsersController = class UsersController {
     }
     getMe(req) {
         const user = req.user;
-        return this.usersService.getMe(user.firebaseUid);
+        return this.usersService.getMe(user.userId);
     }
     updateMe(req, data) {
         const user = req.user;
-        return this.usersService.updateMe(user.firebaseUid, data);
+        return this.usersService.updateMe(user.userId, data);
     }
 };
 exports.UsersController = UsersController;
@@ -48,7 +48,7 @@ __decorate([
 ], UsersController.prototype, "updateMe", null);
 exports.UsersController = UsersController = __decorate([
     (0, common_1.Controller)('v1/users'),
-    (0, common_1.UseGuards)(firebase_auth_guard_1.FirebaseAuthGuard),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [users_service_1.UsersService])
 ], UsersController);
 //# sourceMappingURL=users.controller.js.map

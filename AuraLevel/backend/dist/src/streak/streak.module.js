@@ -10,13 +10,16 @@ exports.StreakModule = void 0;
 const common_1 = require("@nestjs/common");
 const streak_controller_1 = require("./streak.controller");
 const streak_service_1 = require("./streak.service");
+const prisma_module_1 = require("../prisma/prisma.module");
 let StreakModule = class StreakModule {
 };
 exports.StreakModule = StreakModule;
 exports.StreakModule = StreakModule = __decorate([
     (0, common_1.Module)({
+        imports: [prisma_module_1.PrismaModule],
         controllers: [streak_controller_1.StreakController],
-        providers: [streak_service_1.StreakService]
+        providers: [streak_service_1.StreakService],
+        exports: [streak_service_1.StreakService],
     })
 ], StreakModule);
 //# sourceMappingURL=streak.module.js.map

@@ -2,7 +2,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export declare class UsersService {
     private prisma;
     constructor(prisma: PrismaService);
-    getMe(firebaseUid: string): Promise<{
+    getMe(userId: string): Promise<{
         profile: {
             id: string;
             createdAt: Date;
@@ -68,7 +68,7 @@ export declare class UsersService {
         isBanned: boolean;
         lastSeenAt: Date | null;
     }>;
-    updateMe(firebaseUid: string, data: {
+    updateMe(userId: string, data: {
         username?: string;
     }): Promise<{
         id: string;
