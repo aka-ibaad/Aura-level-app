@@ -1,0 +1,44 @@
+AuraLevel/
+├─ mobile/                # React Native + Expo (TypeScript)
+│   ├─ src/
+│   │   ├─ assets/          # UI images, icons, generated mockups
+│   │   ├─ components/      # Reusable UI components (Glassmorphism, Neon effects)
+│   │   ├─ navigation/      # React Navigation stacks & tabs
+│   │   ├─ screens/         # All app screens (Splash, Onboarding, Login, Dashboard, etc.)
+│   │   ├─ store/           # Redux Toolkit slices / RTK Query services
+│   │   ├─ services/        # API clients (Apollo GraphQL, OpenAI, Stripe)
+│   │   └─ App.tsx
+│   ├─ app.json
+│   └─ tsconfig.json
+│
+├─ backend/               # NestJS (Node.js, TypeScript)
+│   ├─ src/
+│   │   ├─ auth/            # Firebase JWT guard, OAuth handling
+│   │   ├─ users/           # User & Profile entities & services
+│   │   ├─ missions/        # Daily AI mission generation
+│   │   ├─ points/          # Aura Points calculation engine
+│   │   ├─ levels/          # Level progression logic
+│   │   ├─ streaks/         # Streak tracking & premium protection
+│   │   ├─ leaderboards/    # Real‑time WebSocket leaderboard service
+│   │   ├─ battles/         # PvP battle orchestration
+│   │   ├─ feed/            # Community posts, media upload (AWS S3)
+│   │   ├─ achievements/    # Badges & unlocks
+│   │   ├─ payments/        # Stripe webhook & subscription mgmt
+│   │   ├─ notifications/   # Firebase Cloud Messaging dispatcher
+│   │   ├─ admin/           # Admin dashboard APIs & analytics
+│   │   └─ main.ts          # Nest bootstrap
+│   ├─ prisma/               # PostgreSQL schema & migrations (Prisma)
+│   ├─ Dockerfile
+│   └─ tsconfig.json
+│
+├─ infra/                 # Terraform / CloudFormation for AWS resources
+│   └─ <aws_resources>
+│
+├─ docs/                  # Documentation, design assets, API spec
+│   ├─ design_system.md    # Colors, tokens, component specs
+│   ├─ api_schema.yaml
+│   └─ deployment_guide.md
+│
+├─ .gitignore
+├─ docker-compose.yml
+└─ README.md
