@@ -5,9 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
-  async getMe(firebaseUid: string) {
+  async getMe(userId: string) {
     const user = await this.prisma.user.findUnique({
-      where: { firebaseUid },
+      where: { id: userId },
       include: {
         profile: true,
         auraPoints: true,
@@ -18,9 +18,9 @@ export class UsersService {
     return user;
   }
 
-  async updateMe(firebaseUid: string, data: { username?: string }) {
+  async updateMe(userId: string, data: { username?: string }) {
     return this.prisma.user.update({
-      where: { firebaseUid },
+      where: { id: userId },
       data,
     });
   }

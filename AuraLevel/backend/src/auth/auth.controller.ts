@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Get, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { FirebaseAuthGuard } from '../common/guards/firebase-auth.guard';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import type { Request } from 'express';
 
 @Controller('v1/auth')
@@ -23,7 +23,7 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(FirebaseAuthGuard)
+  @UseGuards(JwtAuthGuard)
   getMe(@Req() req: Request) {
     return (req as any).user;
   }
