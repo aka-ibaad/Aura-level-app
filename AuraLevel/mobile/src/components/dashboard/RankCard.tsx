@@ -1,10 +1,17 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 
 export const RankCard = () => {
+  const navigation = useNavigation<any>();
+
   return (
-    <View className="bg-aura-card border border-aura-border rounded-2xl flex-1 ml-2 overflow-hidden shadow-[0_0_15px_rgba(59,130,246,0.1)]">
+    <TouchableOpacity 
+      activeOpacity={0.8}
+      onPress={() => navigation.navigate('Leaderboard')}
+      className="bg-aura-card border border-aura-border rounded-2xl flex-1 ml-2 overflow-hidden shadow-[0_0_15px_rgba(59,130,246,0.1)]"
+    >
       <LinearGradient
         colors={['rgba(59,130,246,0.1)', 'transparent']}
         start={{ x: 0, y: 0 }}
@@ -18,6 +25,6 @@ export const RankCard = () => {
         </View>
         <Text className="text-aura-primaryLight text-xs">Top 5%</Text>
       </LinearGradient>
-    </View>
+    </TouchableOpacity>
   );
 };
