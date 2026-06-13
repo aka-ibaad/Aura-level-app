@@ -34,11 +34,11 @@ export declare class UsersService {
             deletedAt: Date | null;
             createdBy: string | null;
             updatedBy: string | null;
-            userId: string;
             totalPoints: number;
             weeklyPoints: number;
             monthlyPoints: number;
             allTimePoints: number;
+            userId: string;
         } | null;
         level: {
             id: string;
@@ -47,11 +47,11 @@ export declare class UsersService {
             deletedAt: Date | null;
             createdBy: string | null;
             updatedBy: string | null;
-            userId: string;
             levelNumber: number;
             experience: number;
             nextLevelXp: number;
             title: string | null;
+            userId: string;
         } | null;
     } & {
         id: string;

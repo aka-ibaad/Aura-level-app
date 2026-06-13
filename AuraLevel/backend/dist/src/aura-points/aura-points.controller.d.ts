@@ -10,11 +10,11 @@ export declare class AuraPointsController {
         deletedAt: Date | null;
         createdBy: string | null;
         updatedBy: string | null;
-        userId: string;
         totalPoints: number;
         weeklyPoints: number;
         monthlyPoints: number;
         allTimePoints: number;
+        userId: string;
     }>;
     getHistory(req: Request): Promise<{
         id: string;
@@ -34,10 +34,10 @@ export declare class AuraPointsController {
         deletedAt: Date | null;
         createdBy: string | null;
         updatedBy: string | null;
-        userId: string;
         totalPoints: number;
         weeklyPoints: number;
         monthlyPoints: number;
         allTimePoints: number;
+        userId: string;
     }>;
 }

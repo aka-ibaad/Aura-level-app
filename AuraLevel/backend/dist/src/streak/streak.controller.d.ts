@@ -10,10 +10,10 @@ export declare class StreakController {
         deletedAt: Date | null;
         createdBy: string | null;
         updatedBy: string | null;
-        userId: string;
         currentStreak: number;
         longestStreak: number;
         lastCheckIn: Date | null;
         streakFreezes: number;
+        userId: string;
     }>;
 }

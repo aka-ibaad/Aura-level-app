@@ -37,6 +37,10 @@ let AuthService = AuthService_1 = class AuthService {
                         firebaseUid: decoded.uid,
                         email: decoded.email || '',
                         username: `user_${decoded.uid.substring(0, 8)}`,
+                        profile: { create: {} },
+                        auraPoints: { create: {} },
+                        level: { create: {} },
+                        streak: { create: {} },
                     },
                 });
             }
@@ -63,11 +67,12 @@ let AuthService = AuthService_1 = class AuthService {
                 firebaseUid: decoded.uid,
                 email: decoded.email || '',
                 username,
+                profile: { create: {} },
+                auraPoints: { create: {} },
+                level: { create: {} },
+                streak: { create: {} },
             },
         });
-        await this.prisma.profile.create({ data: { userId: user.id } });
-        await this.prisma.auraPoints.create({ data: { userId: user.id } });
-        await this.prisma.level.create({ data: { userId: user.id } });
         const payload = { sub: user.id, email: user.email, role: user.role };
         return {
             access_token: await this.jwtService.signAsync(payload, { expiresIn: '1h' }),

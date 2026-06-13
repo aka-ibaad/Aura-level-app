@@ -25,11 +25,11 @@ let LevelService = class LevelService {
     }
     async getProgress(userId) {
         const level = await this.getMyLevel(userId);
-        const xpNeededForNext = (level.currentLevel + 1) * 1000;
-        const progressPercentage = (level.currentXp / xpNeededForNext) * 100;
+        const xpNeededForNext = level.nextLevelXp;
+        const progressPercentage = xpNeededForNext > 0 ? (level.experience / xpNeededForNext) * 100 : 100;
         return {
-            currentLevel: level.currentLevel,
-            currentXp: level.currentXp,
+            currentLevel: level.levelNumber,
+            currentXp: level.experience,
             xpNeededForNext,
             progressPercentage: Math.min(progressPercentage, 100),
         };

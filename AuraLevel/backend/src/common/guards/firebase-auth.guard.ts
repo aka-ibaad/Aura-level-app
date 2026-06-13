@@ -9,13 +9,17 @@ import { ConfigService } from '@nestjs/config';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import type { Request } from 'express';
+import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class FirebaseAuthGuard implements CanActivate {
   private readonly logger = new Logger(FirebaseAuthGuard.name);
   private firebaseApp: App | null = null;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {
     this.initFirebase();
   }
 
@@ -64,9 +68,20 @@ export class FirebaseAuthGuard implements CanActivate {
 
     try {
       const decodedToken = await getAuth(this.firebaseApp).verifyIdToken(token);
+      const user = await this.prisma.user.findUnique({
+        where: { firebaseUid: decodedToken.uid },
+        select: { id: true, role: true, email: true, firebaseUid: true },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User is not registered');
+      }
+
       (request as any).user = {
-        firebaseUid: decodedToken.uid,
-        email: decodedToken.email,
+        sub: user.id,
+        role: user.role,
+        firebaseUid: user.firebaseUid,
+        email: user.email || decodedToken.email,
         emailVerified: decodedToken.email_verified,
       };
       return true;

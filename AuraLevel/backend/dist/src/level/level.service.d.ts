@@ -9,15 +9,15 @@ export declare class LevelService {
         deletedAt: Date | null;
         createdBy: string | null;
         updatedBy: string | null;
-        userId: string;
         levelNumber: number;
         experience: number;
         nextLevelXp: number;
         title: string | null;
+        userId: string;
     }>;
     getProgress(userId: string): Promise<{
-        currentLevel: any;
-        currentXp: any;
+        currentLevel: number;
+        currentXp: number;
         xpNeededForNext: number;
         progressPercentage: number;
     }>;

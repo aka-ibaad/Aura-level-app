@@ -24,8 +24,9 @@ let AuraPointsService = class AuraPointsService {
         return points;
     }
     async getHistory(userId) {
+        const points = await this.getMyPoints(userId);
         return this.prisma.auraPointHistory.findMany({
-            where: { userId },
+            where: { auraPointsId: points.id },
             orderBy: { createdAt: 'desc' },
             take: 50,
         });
@@ -34,15 +35,17 @@ let AuraPointsService = class AuraPointsService {
         const points = await this.prisma.auraPoints.update({
             where: { userId },
             data: {
-                total: { increment: amount },
-                weekly: { increment: amount },
+                totalPoints: { increment: amount },
+                weeklyPoints: { increment: amount },
+                monthlyPoints: { increment: amount },
+                allTimePoints: { increment: amount },
             },
         });
         await this.prisma.auraPointHistory.create({
             data: {
-                userId,
-                amount,
-                source,
+                auraPointsId: points.id,
+                delta: amount,
+                reason: source,
             },
         });
         return points;

@@ -10,15 +10,15 @@ export declare class LevelController {
         deletedAt: Date | null;
         createdBy: string | null;
         updatedBy: string | null;
-        userId: string;
         levelNumber: number;
         experience: number;
         nextLevelXp: number;
         title: string | null;
+        userId: string;
     }>;
     getProgress(req: Request): Promise<{
-        currentLevel: any;
-        currentXp: any;
+        currentLevel: number;
+        currentXp: number;
         xpNeededForNext: number;
         progressPercentage: number;
     }>;

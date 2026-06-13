@@ -15,12 +15,15 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const app_1 = require("firebase-admin/app");
 const auth_1 = require("firebase-admin/auth");
+const prisma_service_1 = require("../../prisma/prisma.service");
 let FirebaseAuthGuard = FirebaseAuthGuard_1 = class FirebaseAuthGuard {
     configService;
+    prisma;
     logger = new common_1.Logger(FirebaseAuthGuard_1.name);
     firebaseApp = null;
-    constructor(configService) {
+    constructor(configService, prisma) {
         this.configService = configService;
+        this.prisma = prisma;
         this.initFirebase();
     }
     initFirebase() {
@@ -62,9 +65,18 @@ let FirebaseAuthGuard = FirebaseAuthGuard_1 = class FirebaseAuthGuard {
         }
         try {
             const decodedToken = await (0, auth_1.getAuth)(this.firebaseApp).verifyIdToken(token);
+            const user = await this.prisma.user.findUnique({
+                where: { firebaseUid: decodedToken.uid },
+                select: { id: true, role: true, email: true, firebaseUid: true },
+            });
+            if (!user) {
+                throw new common_1.UnauthorizedException('User is not registered');
+            }
             request.user = {
-                firebaseUid: decodedToken.uid,
-                email: decodedToken.email,
+                sub: user.id,
+                role: user.role,
+                firebaseUid: user.firebaseUid,
+                email: user.email || decodedToken.email,
                 emailVerified: decodedToken.email_verified,
             };
             return true;
@@ -78,6 +90,7 @@ let FirebaseAuthGuard = FirebaseAuthGuard_1 = class FirebaseAuthGuard {
 exports.FirebaseAuthGuard = FirebaseAuthGuard;
 exports.FirebaseAuthGuard = FirebaseAuthGuard = FirebaseAuthGuard_1 = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [config_1.ConfigService])
+    __metadata("design:paramtypes", [config_1.ConfigService,
+        prisma_service_1.PrismaService])
 ], FirebaseAuthGuard);
 //# sourceMappingURL=firebase-auth.guard.js.map
